@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Test A2 Moto">
+<meta name="description" content="Simulador examen teórico carnet A2 moto DGT España">
+<title>Test A2 Moto — DGT</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+/* === RESET & VARS === */
+:root {
+  --bg: #0a0c10;
+  --surface: #12151c;
+  --surface2: #1a1e28;
+  --border: #252a38;
+  --accent: #f5a623;
+  --green: #22c55e;
+  --red: #ef4444;
+  --text: #e8eaf0;
+  --muted: #6b7280;
+  --radius: 12px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { height:100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(245,166,35,.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245,166,35,.04) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none; z-index:0;
+}
+.container {
+  width:100%; max-width:780px;
+  padding:16px 16px 80px;
+  position:relative; z-index:1;
+}
+
+/* === OFFLINE BANNER === */
+#offline-banner {
+  display:none;
+  background:#1a1400;
+  border:1px solid #f5a62355;
+  color:var(--accent);
+  font-size:.75rem;
+  text-align:center;
+  padding:8px;
+  border-radius:8px;
+  margin-bottom:12px;
+}
+#offline-banner.show { display:block; }
+
+/* === HEADER === */
+header {
+  display:flex; align-items:center; gap:14px;
+  padding:16px 0 22px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:24px;
+}
+.moto-icon { font-size:2rem; filter:drop-shadow(0 0 10px rgba(245,166,35,.6)); }
+.header-text h1 {
+  font-size:1.7rem; font-weight:800; letter-spacing:1px;
+  background:linear-gradient(90deg,var(--accent),#fff8e0);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.header-text p { font-size:.7rem; color:var(--muted); margin-top:3px; text-transform:uppercase; letter-spacing:.5px; }
+.dgt-badge {
+  margin-left:auto;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:6px; padding:5px 10px;
+  font-size:.65rem; font-weight:700; letter-spacing:1.5px;
+  color:var(--accent); text-transform:uppercase;
+}
+
+/* === MENU === */
+#menu-screen { display:flex; flex-direction:column; gap:16px; }
+.menu-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:22px;
+}
+.menu-card h2 {
+  font-size:1.1rem; font-weight:700; margin-bottom:14px;
+  color:var(--accent); letter-spacing:.3px;
+}
+.info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.info-box {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:14px 10px; text-align:center;
+}
+.info-box .val { font-size:1.8rem; font-weight:800; color:var(--accent); line-height:1; }
+.info-box .lab { font-size:.65rem; color:var(--muted); margin-top:3px; text-transform:uppercase; letter-spacing:.4px; }
+.mode-buttons { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.mode-btn {
+  background:var(--surface2); border:1.5px solid var(--border);
+  border-radius:10px; padding:16px 14px;
+  cursor:pointer; text-align:left;
+  transition:all .18s; color:var(--text);
+  -webkit-user-select:none; user-select:none;
+}
+.mode-btn:active { transform:scale(.97); }
+.mode-btn.selected { border-color:var(--accent); background:rgba(245,166,35,.07); }
+.mode-icon { font-size:1.4rem; }
+.mode-name { font-size:.9rem; font-weight:700; margin-top:7px; display:block; }
+.mode-desc { font-size:.68rem; color:var(--muted); margin-top:3px; }
+
+.topic-select-wrap { margin-top:12px; }
+.topic-select-wrap label { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; display:block; margin-bottom:6px; }
+select {
+  width:100%; background:var(--surface2); border:1px solid var(--border);
+  color:var(--text); padding:10px 12px; border-radius:8px;
+  font-size:.88rem; cursor:pointer; outline:none;
+  -webkit-appearance:none; appearance:none;
+}
+select:focus { border-color:var(--accent); }
+
+.start-btn {
+  width:100%;
+  background:linear-gradient(135deg,var(--accent),#e8970a);
+  color:#0a0c10; border:none; border-radius:10px;
+  padding:16px; font-size:1.05rem; font-weight:800;
+  letter-spacing:1px; cursor:pointer;
+  transition:all .18s; text-transform:uppercase;
+  -webkit-user-select:none; user-select:none;
+}
+.start-btn:active { transform:scale(.97); opacity:.9; }
+
+/* === EXAM === */
+#exam-screen { display:none; }
+.exam-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:14px; gap:8px;
+}
+.progress-info { font-size:.78rem; color:var(--muted); white-space:nowrap; }
+.progress-info span { font-size:1.15rem; font-weight:800; color:var(--text); }
+.score-live { display:flex; gap:12px; font-size:.78rem; }
+.score-live .ok { color:var(--green); font-weight:700; }
+.score-live .fail { color:var(--red); font-weight:700; }
+.timer-wrap {
+  display:flex; align-items:center; gap:6px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:6px 12px;
+}
+#timer-display {
+  font-size:1.25rem; font-weight:800;
+  color:var(--accent); min-width:46px; text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#timer-display.warning { color:var(--red); animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.progress-bar-wrap {
+  height:3px; background:var(--surface2);
+  border-radius:2px; margin-bottom:18px; overflow:hidden;
+}
+#progress-bar {
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),#e8970a);
+  border-radius:2px; transition:width .35s ease;
+}
+
+.question-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:22px;
+  margin-bottom:14px; position:relative; overflow:hidden;
+}
+.question-card::before {
+  content:''; position:absolute;
+  top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,var(--accent),transparent);
+}
+.question-num { font-size:.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; }
+.question-topic-badge {
+  display:inline-block;
+  background:rgba(245,166,35,.1); border:1px solid rgba(245,166,35,.25);
+  color:var(--accent); font-size:.6rem; font-weight:700;
+  letter-spacing:.6px; text-transform:uppercase;
+  padding:3px 8px; border-radius:4px; margin-bottom:12px;
+}
+.question-text { font-size:1rem; line-height:1.6; font-weight:400; }
+
+.options-list { display:flex; flex-direction:column; gap:9px; }
+.option-btn {
+  background:var(--surface2); border:1.5px solid var(--border);
+  border-radius:10px; padding:13px 16px;
+  cursor:pointer; text-align:left;
+  font-size:.9rem; font-family:inherit; color:var(--text);
+  transition:all .12s; display:flex; align-items:flex-start; gap:11px;
+  -webkit-user-select:none; user-select:none;
+}
+.option-btn:active:not(:disabled) { transform:scale(.98); }
+.option-btn:disabled { cursor:default; }
+.option-letter {
+  min-width:24px; height:24px; border-radius:50%;
+  background:var(--surface); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:.75rem; flex-shrink:0;
+}
+.option-btn.correct { border-color:var(--green); background:rgba(34,197,94,.1); }
+.option-btn.correct .option-letter { background:var(--green); color:#000; border-color:var(--green); }
+.option-btn.wrong { border-color:var(--red); background:rgba(239,68,68,.1); }
+.option-btn.wrong .option-letter { background:var(--red); color:#fff; border-color:var(--red); }
+
+.explanation-box {
+  background:var(--surface2); border:1px solid var(--border);
+  border-left:3px solid var(--accent); border-radius:10px;
+  padding:14px 16px; font-size:.82rem; color:#c8cad0; line-height:1.6;
+  display:none; margin-top:12px;
+}
+.explanation-box.show { display:block; }
+.explanation-box strong { color:var(--accent); }
+
+.nav-row { display:flex; gap:10px; margin-top:14px; }
+.nav-btn {
+  flex:1; background:var(--surface2); border:1px solid var(--border);
+  color:var(--text); border-radius:8px; padding:13px;
+  font-family:inherit; font-weight:700; font-size:.9rem;
+  cursor:pointer; transition:all .12s; letter-spacing:.3px;
+  -webkit-user-select:none; user-select:none;
+}
+.nav-btn:active { transform:scale(.97); }
+.nav-btn.primary {
+  background:var(--accent); border-color:var(--accent); color:#0a0c10;
+}
+
+/* === RESULTS === */
+#results-screen { display:none; }
+.results-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:28px; text-align:center;
+  margin-bottom:16px;
+}
+.result-emoji { font-size:3.5rem; margin-bottom:10px; }
+.result-verdict {
+  font-size:2rem; font-weight:800; letter-spacing:1px; margin-bottom:6px;
+}
+.result-verdict.pass { color:var(--green); }
+.result-verdict.fail { color:var(--red); }
+.result-subtitle { color:var(--muted); font-size:.85rem; line-height:1.5; }
+.score-circles { display:flex; justify-content:center; gap:10px; margin:20px 0; flex-wrap:wrap; }
+.score-circle {
+  text-align:center; background:var(--surface2);
+  border:1px solid var(--border); border-radius:10px;
+  padding:14px 18px; min-width:72px;
+}
+.score-circle .num { font-size:2rem; font-weight:800; line-height:1; }
+.score-circle .lbl { font-size:.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-top:4px; }
+
+.review-list { display:flex; flex-direction:column; gap:10px; }
+.review-item {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:10px; padding:14px; text-align:left;
+}
+.review-item.ok { border-left:3px solid var(--green); }
+.review-item.bad { border-left:3px solid var(--red); }
+.review-item .ri-q { font-size:.85rem; font-weight:600; margin-bottom:7px; line-height:1.5; }
+.review-item .ri-a { font-size:.76rem; color:var(--muted); line-height:1.6; }
+.ri-correct { color:var(--green); font-weight:600; }
+.ri-wrong { color:var(--red); font-weight:600; }
+
+.results-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+
+/* === STATS === */
+.stats-bar {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:8px; padding:14px 16px;
+  display:flex; justify-content:space-around;
+  font-size:.78rem; color:var(--muted);
+}
+.stats-bar .stat-val { font-size:1.1rem; font-weight:800; color:var(--text); display:block; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div id="offline-banner">📵 Sin conexión — la app funciona 100% offline</div>
+
+  <header>
+    <div class="moto-icon">🏍️</div>
+    <div class="header-text">
+      <h1>TEST A2 MOTO</h1>
+      <p>Simulador DGT · España</p>
+    </div>
+    <div class="dgt-badge">DGT</div>
+  </header>
+
+  <!-- ====== MENÚ ====== -->
+  <div id="menu-screen">
+    <div class="menu-card">
+      <h2>📋 Formato del examen</h2>
+      <div class="info-grid">
+        <div class="info-box"><div class="val">20</div><div class="lab">Preguntas</div></div>
+        <div class="info-box"><div class="val">2</div><div class="lab">Fallos máx.</div></div>
+        <div class="info-box"><div class="val">20'</div><div class="lab">Tiempo</div></div>
+      </div>
+      <p style="font-size:.78rem;color:var(--muted);line-height:1.6">
+        Examen específico de moto A1/A2: <strong style="color:var(--text)">20 preguntas</strong> sobre reglamentación, conducción segura y mantenimiento. Máximo <strong style="color:var(--red)">2 fallos</strong> para aprobar.
+      </p>
+    </div>
+
+    <div class="menu-card">
+      <h2>🏁 Modo de práctica</h2>
+      <div class="mode-buttons">
+        <button class="mode-btn selected" data-mode="simulacro" onclick="selectMode(this)">
+          <div class="mode-icon">⏱️</div>
+          <span class="mode-name">Simulacro</span>
+          <p class="mode-desc">20 preguntas · 20 min · Como el real</p>
+        </button>
+        <button class="mode-btn" data-mode="estudio" onclick="selectMode(this)">
+          <div class="mode-icon">📖</div>
+          <span class="mode-name">Estudio</span>
+          <p class="mode-desc">Sin tiempo · Explicación inmediata</p>
+        </button>
+        <button class="mode-btn" data-mode="rapido" onclick="selectMode(this)">
+          <div class="mode-icon">⚡</div>
+          <span class="mode-name">Test rápido</span>
+          <p class="mode-desc">10 preguntas · Sin tiempo</p>
+        </button>
+        <button class="mode-btn" data-mode="temas" onclick="selectMode(this)">
+          <div class="mode-icon">🎯</div>
+          <span class="mode-name">Por temas</span>
+          <p class="mode-desc">Elige el tema a repasar</p>
+        </button>
+      </div>
+      <div id="topic-wrap" style="display:none;margin-top:14px;">
+        <div class="topic-select-wrap">
+          <label>Selecciona el tema</label>
+          <select id="topic-select">
+            <option value="all">Todos los temas</option>
+            <option value="equipamiento">Equipamiento y casco</option>
+            <option value="circulacion">Normas de circulación</option>
+            <option value="mantenimiento">Mantenimiento</option>
+            <option value="velocidades">Velocidades y límites</option>
+            <option value="alcohol">Alcohol y drogas</option>
+            <option value="seguridad">Conducción segura</option>
+            <option value="senales">Señales de tráfico</option>
+            <option value="permisos">Permisos y normativa</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" id="stats-card" style="display:none">
+      <h2>📊 Mis estadísticas</h2>
+      <div class="stats-bar">
+        <div style="text-align:center"><span class="stat-val" id="stat-tests">0</span>Tests hechos</div>
+        <div style="text-align:center"><span class="stat-val" id="stat-pass">0</span>Aprobados</div>
+        <div style="text-align:center"><span class="stat-val" id="stat-best">—</span>Mejor nota</div>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="launchExam()">🚀 Comenzar test</button>
+  </div>
+
+  <!-- ====== EXAMEN ====== -->
+  <div id="exam-screen">
+    <div class="exam-topbar">
+      <div class="progress-info">Preg. <span id="q-current">1</span>/<span id="q-total">20</span></div>
+      <div class="score-live">
+        <span class="ok">✓ <span id="live-ok">0</span></span>
+        <span class="fail">✗ <span id="live-fail">0</span></span>
+      </div>
+      <div class="timer-wrap" id="timer-wrap">
+        <span>⏱</span>
+        <div id="timer-display">20:00</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div id="progress-bar" style="width:0%"></div></div>
+
+    <div class="question-card">
+      <div class="question-num" id="q-num">Pregunta 1</div>
+      <div class="question-topic-badge" id="q-topic">—</div>
+      <div class="question-text" id="q-text">Cargando...</div>
+    </div>
+
+    <div class="options-list" id="options-list"></div>
+    <div class="explanation-box" id="explanation-box">
+      <strong>💡 Explicación:</strong> <span id="explanation-text"></span>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="goMenu()">← Salir</button>
+      <button class="nav-btn primary" id="next-btn" onclick="nextQuestion()" disabled>Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ====== RESULTADOS ====== -->
+  <div id="results-screen">
+    <div class="results-card">
+      <div class="result-emoji" id="result-emoji">🏆</div>
+      <div class="result-verdict" id="result-verdict">APROBADO</div>
+      <div class="result-subtitle" id="result-subtitle"></div>
+      <div class="score-circles">
+        <div class="score-circle">
+          <div class="num" id="res-ok" style="color:var(--green)">0</div>
+          <div class="lbl">Correctas</div>
+        </div>
+        <div class="score-circle">
+          <div class="num" id="res-fail" style="color:var(--red)">0</div>
+          <div class="lbl">Fallos</div>
+        </div>
+        <div class="score-circle">
+          <div class="num" id="res-pct" style="color:var(--accent)">0%</div>
+          <div class="lbl">Nota</div>
+        </div>
+        <div class="score-circle">
+          <div class="num" id="res-time" style="color:var(--muted)">—</div>
+          <div class="lbl">Tiempo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-card" style="margin-bottom:14px">
+      <h2>📝 Revisión del examen</h2>
+      <div class="review-list" id="review-list"></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="nav-btn" onclick="goMenu()">← Menú</button>
+      <button class="nav-btn primary" onclick="retryExam()">🔄 Repetir</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  SERVICE WORKER REGISTRATION
+// ═══════════════════════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// Offline/Online detection
+window.addEventListener('online',  () => document.getElementById('offline-banner').classList.remove('show'));
+window.addEventListener('offline', () => document.getElementById('offline-banner').classList.add('show'));
+if (!navigator.onLine) document.getElementById('offline-banner').classList.add('show');
+
+// ═══════════════════════════════════════════════════════════════
+//  BASE DE PREGUNTAS — Carnet A2/A1 DGT España
+//  Fuente: temario oficial DGT, preguntas tipo examen real
+// ═══════════════════════════════════════════════════════════════
+const ALL_QUESTIONS = [
+  // ── EQUIPAMIENTO ──────────────────────────────────────────────
+  {topic:'equipamiento',q:'¿Es obligatorio llevar puesto el casco al conducir una motocicleta?',options:['Sí, siempre que se circule por carretera o autopista','Sí, siempre que se conduzca una motocicleta en vía pública','No, es voluntario si se circula a velocidad reducida'],correct:1,exp:'El uso del casco homologado es obligatorio para el conductor y el pasajero en cualquier tipo de vía pública, sin excepción ni velocidad mínima.'},
+  {topic:'equipamiento',q:'¿Qué características debe tener el casco utilizado al conducir una motocicleta?',options:['Debe ser homologado y estar correctamente abrochado','Basta con que sea de una marca conocida','Puede ser cualquier casco que cubra bien la cabeza'],correct:0,exp:'El casco debe estar homologado (norma ECE 22.06 o superior) y correctamente abrochado para cumplir su función protectora en caso de accidente.'},
+  {topic:'equipamiento',q:'Para la conducción de la motocicleta, ¿considera necesario el uso de guantes?',options:['No, no son necesarios en ningún caso','Son recomendables pero no imprescindibles','Sí, porque en caso de accidente protegen eficazmente las manos'],correct:2,exp:'En una caída las manos son lo primero que impacta contra el suelo. Los guantes homologados reducen gravemente las lesiones y se consideran equipamiento esencial.'},
+  {topic:'equipamiento',q:'¿Está permitido llevar auriculares mientras se conduce una motocicleta?',options:['Sí, si son de un solo oído','No, está prohibido el uso de auriculares conduciendo','Sí, siempre que el volumen sea bajo'],correct:1,exp:'El uso de auriculares, cascos de audio o dispositivos similares que impidan la correcta audición del entorno está expresamente prohibido durante la conducción.'},
+  {topic:'equipamiento',q:'¿Puede una motocicleta llevar un remolque enganchado?',options:['Sí, hasta 250 kg de masa máxima autorizada','No, está prohibido llevar remolque en motocicletas','Sí, con autorización especial de la DGT'],correct:1,exp:'La normativa española prohíbe expresamente que las motocicletas lleven remolques o semirremolques enganchados a ellas.'},
+  {topic:'equipamiento',q:'¿Están obligados los pasajeros de una motocicleta a llevar el casco?',options:['Sí, es obligatorio tanto para conductor como para el pasajero','No, solo el conductor está obligado','Solo en autopía o autovía'],correct:0,exp:'Tanto el conductor como el pasajero (si lo hay) deben llevar el casco homologado correctamente abrochado en todo momento y en cualquier tipo de vía.'},
+  {topic:'equipamiento',q:'¿Puede el conductor de una motocicleta circular sin chaqueta protectora en verano?',options:['No, es obligatorio siempre llevar chaqueta','Sí, aunque se recomienda llevar ropa protectora homologada','Sí, si circula a menos de 50 km/h'],correct:1,exp:'La ropa protectora no es obligatoria por ley, pero sí muy recomendable. La ropa homologada (CE) reduce significativamente las lesiones de abrasión y contusión.'},
+  {topic:'equipamiento',q:'¿Qué tipo de calzado es recomendable para conducir una moto?',options:['Cualquier calzado cerrado es suficiente','Botas o calzado reforzado que proteja el tobillo','Solo zapatillas deportivas de suela antideslizante'],correct:1,exp:'Las botas de moto homologadas protegen el tobillo, el pie y la pantorrilla de torsiones y golpes en caso de caída. Son el calzado más recomendado.'},
+  {topic:'equipamiento',q:'¿Puede una motocicleta circular sin el seguro obligatorio vigente?',options:['Sí, durante los primeros 30 días tras la compra','No, es obligatorio tener seguro para circular','Sí, si solo circula por vías privadas'],correct:1,exp:'El seguro de responsabilidad civil es obligatorio para cualquier vehículo que circule por vías públicas. Circular sin él es una infracción muy grave con multa elevada.'},
+
+  // ── CIRCULACIÓN ────────────────────────────────────────────────
+  {topic:'circulacion',q:'Al adelantar a un autobús en marcha, ¿qué debe tener en cuenta el motorista?',options:['Debe mantener una separación lateral de dos metros','Debe estar prevenido por si le afecta una ráfaga de viento lateral al rebasarlo','Puede adelantar sin precaución especial si va por su carril'],correct:1,exp:'Al rebasar vehículos grandes (autobús, camión), el motorista puede recibir una fuerte ráfaga de viento lateral al salir de la zona de abrigo del vehículo, pudiendo perder la estabilidad.'},
+  {topic:'circulacion',q:'¿Puede una motocicleta circular por el arcén en una vía fuera de poblado?',options:['Sí, si hay retenciones en la calzada','No, está prohibido para las motocicletas','Sí, a velocidad inferior a 40 km/h'],correct:1,exp:'Las motocicletas (y el resto de vehículos) tienen prohibido circular por el arcén. Este espacio está reservado para paradas de emergencia y peatones.'},
+  {topic:'circulacion',q:'¿Cuándo puede una motocicleta circular por el carril bus?',options:['Siempre que haya atasco en los demás carriles','Nunca, salvo autorización expresa mediante señal','Siempre, porque las motos tienen autorización especial'],correct:1,exp:'Las motocicletas solo pueden usar el carril bus cuando una señal lo autorice expresamente. Sin señal que lo permita, está prohibido.'},
+  {topic:'circulacion',q:'¿Puede una moto adelantar a otro vehículo en una curva sin visibilidad?',options:['Sí, si la maniobra es rápida','No, está expresamente prohibido adelantar en curvas sin visibilidad','Sí, si el motorista tiene experiencia suficiente'],correct:1,exp:'Adelantar en curvas sin visibilidad es una de las maniobras más peligrosas y está prohibida. El riesgo de colisión frontal con vehículos de sentido contrario es muy elevado.'},
+  {topic:'circulacion',q:'¿Se puede transportar a un niño en una motocicleta entre el conductor y el manillar?',options:['Sí, si el niño es pequeño','Sí, en trayectos cortos','No, está terminantemente prohibido'],correct:2,exp:'Está totalmente prohibido transportar pasajeros entre el conductor y el manillar. El pasajero siempre debe ir en el asiento trasero previsto para ello.'},
+  {topic:'circulacion',q:'En una vía con varios carriles en el mismo sentido, ¿por cuál debe circular habitualmente una motocicleta?',options:['Por el carril derecho, salvo para adelantar u otras maniobras justificadas','Por cualquier carril libremente','Por el carril central para tener margen a ambos lados'],correct:0,exp:'La norma general obliga a circular por el carril de la derecha. Solo se puede ocupar un carril más a la izquierda para adelantar, girar a la izquierda u otras maniobras justificadas.'},
+  {topic:'circulacion',q:'¿Está permitido en España que las motos "filtren" entre filas de coches en un atasco?',options:['Sí, si los vehículos están completamente parados','Nunca, está prohibido circular entre filas de vehículos','Solo en autopista y a menos de 30 km/h'],correct:1,exp:'En España está prohibido que las motocicletas circulen entre filas de vehículos (filtrar) aunque los coches estén parados. Es una infracción sancionada con multa y puntos.'},
+  {topic:'circulacion',q:'¿Cuál es la distancia de seguridad que debe mantener una moto respecto al vehículo de delante?',options:['La suficiente para detenerse con seguridad si el de delante frena bruscamente','50 metros siempre','25 m en ciudad y 75 m en carretera'],correct:0,exp:'No hay una distancia fija legal en metros; la ley establece mantener la distancia suficiente para poder detenerse de forma segura si el vehículo precedente frena de forma brusca.'},
+  {topic:'circulacion',q:'¿Qué debe hacer el motorista al aproximarse a un paso de peatones con peatones esperando?',options:['Continuar si no hay peatones en la calzada todavía','Ceder el paso a los peatones que esperan cruzar','Tocar el claxon para avisarles'],correct:1,exp:'El conductor debe ceder el paso a los peatones que se disponen a cruzar en un paso de peatones señalizado, aunque aún no hayan pisado la calzada.'},
+  {topic:'circulacion',q:'¿Puede un motorista circular a una velocidad anormalmente reducida que obstaculice el tráfico?',options:['Sí, puede circular a la velocidad que desee','Sí, si es por avería','No, está prohibido obstaculizar la circulación con velocidad anormalmente reducida'],correct:1,exp:'Solo está permitido circular a velocidad anormalmente reducida cuando sea por avería u otra causa justificada. En ese caso debe señalizarlo adecuadamente.'},
+
+  // ── MANTENIMIENTO ──────────────────────────────────────────────
+  {topic:'mantenimiento',q:'¿Con qué frecuencia debe comprobar la presión de los neumáticos de su moto?',options:['Una vez al año en revisión periódica','Solo cuando aprecie que el neumático parece bajo','Con regularidad y siempre antes de un viaje largo'],correct:2,exp:'La presión debe revisarse periódicamente (al menos una vez a la semana para uso habitual) y siempre antes de emprender un viaje, ya que influye directamente en la seguridad.'},
+  {topic:'mantenimiento',q:'¿Qué efecto tiene un neumático de moto con presión incorrecta?',options:['Solo afecta al consumo, no a la seguridad','Puede provocar inestabilidad y aumentar el riesgo de accidente','Influye solo en el desgaste, no en la conducción'],correct:1,exp:'Una presión incorrecta (tanto alta como baja) provoca inestabilidad, aumenta la distancia de frenado, puede causar un reventón y reduce la adherencia en curvas.'},
+  {topic:'mantenimiento',q:'¿Cuándo debe revisarse el nivel de aceite del motor de una motocicleta?',options:['Solo cuando se lleve al taller','Periódicamente según las instrucciones del fabricante','Una vez al año independientemente del uso'],correct:1,exp:'El aceite debe revisarse periódicamente siguiendo el manual del fabricante. Es fundamental para la lubricación y refrigeración del motor; un nivel bajo puede causar daños irreversibles.'},
+  {topic:'mantenimiento',q:'¿Qué debe hacer el conductor si nota que los frenos de su moto no funcionan bien?',options:['Continuar con precaución hasta el destino','Detenerse en lugar seguro y no continuar hasta solucionar el problema','Reducir velocidad y continuar con cuidado'],correct:1,exp:'Los frenos defectuosos son un peligro inmediato. Debe detenerse en un lugar seguro y no circular hasta reparar el fallo, aunque ello suponga llamar a una grúa.'},
+  {topic:'mantenimiento',q:'¿Puede una motocicleta llevar luz antiniebla trasera?',options:['No, está prohibido en motocicletas','Sí, de forma opcional','Solo si llevan sidecar'],correct:1,exp:'Las motocicletas pueden montar luz antiniebla trasera de forma opcional. Solo debe usarse en condiciones de niebla espesa, lluvia intensa o nevada que reduzcan la visibilidad.'},
+  {topic:'mantenimiento',q:'¿Qué indica el testigo luminoso de presión de aceite encendido durante la marcha?',options:['Que hay que cambiar el aceite pronto','Que la presión de aceite es insuficiente y puede dañar gravemente el motor','Que el nivel ha bajado ligeramente'],correct:1,exp:'El testigo de aceite encendido durante la marcha indica presión insuficiente: el motor no recibe lubricación adecuada. Debe detenerse inmediatamente para evitar averías graves o irreversibles.'},
+  {topic:'mantenimiento',q:'¿Qué ocurre si la cadena de transmisión de una moto está demasiado tensa o demasiado floja?',options:['No influye en la conducción si está dentro de unos márgenes','Puede romperse o salirse, provocando pérdida de control del vehículo','Solo afecta al rendimiento del motor'],correct:1,exp:'Una cadena en mal estado (demasiado tensa, floja o desgastada) puede romperse o salirse durante la marcha, causando la pérdida inmediata de tracción y un grave accidente.'},
+  {topic:'mantenimiento',q:'¿Con qué periodicidad se recomienda revisar el estado de los frenos en una motocicleta?',options:['Solo cuando se note que frenan peor','Cada 10.000 km o según indique el fabricante, revisando siempre antes de un viaje','Únicamente en la ITV'],correct:1,exp:'Los frenos son el sistema de seguridad activa más importante. Deben revisarse periódicamente según el fabricante y siempre antes de viajes largos: pastillas, líquido, latiguillos y discos.'},
+
+  // ── VELOCIDADES ────────────────────────────────────────────────
+  {topic:'velocidades',q:'¿Cuál es la velocidad máxima en autopista para una motocicleta?',options:['100 km/h','120 km/h','140 km/h'],correct:1,exp:'La velocidad máxima en autopistas y autovías para motocicletas es de 120 km/h, igual que para los turismos. En condiciones adversas debe reducirse.'},
+  {topic:'velocidades',q:'¿Cuál es la velocidad máxima en carretera convencional sin mediana?',options:['80 km/h','90 km/h','100 km/h'],correct:1,exp:'En carreteras convencionales (sin mediana separadora) la velocidad máxima es 90 km/h para motocicletas, igual que para turismos.'},
+  {topic:'velocidades',q:'¿Cuál es la velocidad máxima en zona urbana como norma general?',options:['50 km/h','30 km/h siempre','60 km/h'],correct:0,exp:'La velocidad máxima general en vías urbanas es 50 km/h. En calles de un carril por sentido el límite es 30 km/h, y en áreas de plataforma única 20 km/h.'},
+  {topic:'velocidades',q:'Un motorista con el permiso A2 recién obtenido, ¿tiene limitación especial de velocidad?',options:['Sí, no puede superar 80 km/h los dos primeros años','No, circula a los límites generales de cada vía','Solo tiene limitación en autopista los primeros 6 meses'],correct:1,exp:'El permiso A2 no impone limitaciones adicionales de velocidad al conductor. Puede circular a los límites máximos generales establecidos para cada tipo de vía.'},
+  {topic:'velocidades',q:'¿Cuál es la velocidad mínima en autopista para una motocicleta?',options:['No existe velocidad mínima en autopista','60 km/h','80 km/h'],correct:0,exp:'No existe una velocidad mínima legal establecida en autopistas. Sin embargo, está prohibido circular a velocidad anormalmente reducida que obstaculice el tráfico sin causa justificada.'},
+
+  // ── ALCOHOL Y DROGAS ───────────────────────────────────────────
+  {topic:'alcohol',q:'¿Puede alterarse la conducción por ingerir bebidas alcohólicas en pequeñas cantidades?',options:['No, en pequeñas cantidades no tiene efecto alguno','Sí, incluso pequeñas cantidades pueden alterar los reflejos y la percepción','Solo en combinación con medicamentos'],correct:1,exp:'Incluso cantidades pequeñas de alcohol afectan a los reflejos, la percepción de riesgos, la coordinación y el tiempo de reacción. No existe una cantidad segura de alcohol para conducir.'},
+  {topic:'alcohol',q:'¿Cuál es la tasa máxima de alcoholemia para un conductor novel (menos de 2 años de permiso)?',options:['0,5 g/l en sangre (0,25 mg/l en aire)','0,3 g/l en sangre (0,15 mg/l en aire)','0,8 g/l en sangre (0,40 mg/l en aire)'],correct:1,exp:'Para conductores noveles (permiso con menos de 2 años) la tasa máxima es 0,3 g/l en sangre (0,15 mg/l en aire espirado), más restrictiva que para conductores experimentados (0,5 g/l).'},
+  {topic:'alcohol',q:'¿Qué sustancias pueden producir efectos similares al alcohol en la conducción?',options:['Solo las drogas ilegales','Algunos medicamentos, drogas y otras sustancias psicoactivas','Solo las drogas de síntesis o anfetaminas'],correct:1,exp:'Muchos medicamentos (ansiolíticos, antihistamínicos, antiepilépticos…), drogas ilegales y otras sustancias pueden afectar la conducción igual o más que el alcohol.'},
+  {topic:'alcohol',q:'¿Cómo debe actuar si siente somnolencia mientras conduce de noche?',options:['Bajar la ventanilla y poner música alta','Acelerar para llegar antes al destino','Estacionar en lugar seguro y descansar'],correct:2,exp:'La somnolencia es responsable de una gran parte de los accidentes mortales. La única solución eficaz es parar en un lugar seguro y descansar. Abrir ventanas o tomar café son medidas temporales insuficientes.'},
+  {topic:'alcohol',q:'¿Puede negarse un conductor a realizar la prueba de alcoholemia?',options:['Sí, es un derecho del conductor','No, negarse es un delito','Solo puede negarse si no ha bebido nada'],correct:1,exp:'Negarse a someterse a las pruebas de detección de alcohol o drogas es un delito contra la seguridad vial, sancionado con penas de prisión y retirada del permiso.'},
+
+  // ── SEGURIDAD ──────────────────────────────────────────────────
+  {topic:'seguridad',q:'¿Por qué es especialmente peligroso el suelo mojado para los motoristas?',options:['Porque reduce la adherencia y aumenta la distancia de frenado','Solo es peligroso si hay barro o aceite','Porque dificulta la visibilidad del motorista'],correct:0,exp:'El agua reduce significativamente la adherencia de los neumáticos (especialmente al inicio de la lluvia cuando el aceite del asfalto no se ha disuelto), aumenta la distancia de frenado y favorece el deslizamiento.'},
+  {topic:'seguridad',q:'Al circular de noche con moto, ¿qué precaución especial debe adoptar el motorista?',options:['Puede circular igual que de día','Debe reducir la velocidad y adaptarla a la distancia de visibilidad de los faros','Debe activar siempre las luces de emergencia'],correct:1,exp:'De noche, la distancia de detención puede superar fácilmente la distancia iluminada por los faros. Hay que reducir la velocidad para poder detener el vehículo dentro de la zona visible.'},
+  {topic:'seguridad',q:'¿Qué es el "punto ciego" en la conducción de motos?',options:['La zona que no cubre el visor del casco','La zona lateral no visible en los retrovisores','La zona oscura de la calzada de noche'],correct:1,exp:'El punto ciego es el sector lateral que no aparece reflejado en los espejos retrovisores. El motorista debe girar la cabeza para comprobarlo antes de cambiar de carril o girar.'},
+  {topic:'seguridad',q:'Si ha presenciado un accidente sin estar implicado, ¿cómo debe actuar?',options:['Continuar la marcha para no entorpecer el tráfico','Auxiliar o solicitar auxilio para atender a las víctimas','Fotografiar la escena y avisar a la policía desde casa'],correct:1,exp:'El deber de socorro es una obligación legal. Debe auxiliar a las víctimas si puede hacerlo sin peligro propio, o llamar inmediatamente al 112 si no puede hacerlo de forma segura.'},
+  {topic:'seguridad',q:'¿Qué posición corporal debe adoptar el motorista en una curva?',options:['Inclinar el cuerpo hacia el interior de la curva junto con la moto','Mantener el cuerpo erguido mientras inclina la moto','Inclinarse hacia el exterior para compensar la fuerza centrífuga'],correct:0,exp:'El motorista debe inclinar su cuerpo y la moto hacia el interior de la curva, desplazando el centro de gravedad para contrarrestar la fuerza centrífuga y mantener la trayectoria.'},
+  {topic:'seguridad',q:'¿Cuál es el sistema de frenado correcto en una motocicleta en caso de frenada brusca?',options:['Aplicar solo el freno trasero para evitar encabritarse','Aplicar solo el freno delantero, que aporta más potencia de frenada','Aplicar ambos frenos de forma progresiva y coordinada'],correct:2,exp:'En una frenada de emergencia deben usarse ambos frenos coordinadamente de forma progresiva. En motos con ABS, se puede aplicar fuerza máxima; sin ABS, hay que dosificar para no bloquear ruedas.'},
+  {topic:'seguridad',q:'¿Qué debe hacer el motorista antes de arrancar para comprobar que el vehículo está en condiciones?',options:['Nada especial, la moto siempre está lista si está en buen estado general','Verificar neumáticos, frenos, luces, nivel de combustible y aceite','Solo comprobar que los frenos funcionan'],correct:1,exp:'Antes de cada salida es recomendable realizar una inspección visual rápida: presión y estado de los neumáticos, funcionamiento de los frenos, luces, nivel de combustible y aceite.'},
+
+  // ── SEÑALES ────────────────────────────────────────────────────
+  {topic:'senales',q:'¿Qué debe hacer un motorista al encontrarse con una señal de STOP?',options:['Reducir y ceder el paso si hay vehículos','Detenerse completamente y ceder el paso siempre','Detenerse solo si hay vehículos visibles en la vía preferente'],correct:1,exp:'La señal STOP obliga a detenerse completamente antes de la línea de detención aunque no haya vehículos visibles, y a ceder el paso a todos los vehículos de la vía con preferencia.'},
+  {topic:'senales',q:'¿Qué indica una línea continua en el eje de la calzada?',options:['Que se puede cruzar si la maniobra es rápida','Que está prohibido cruzarla o circular sobre ella','Que hay que mantener una distancia de seguridad especial'],correct:1,exp:'La línea longitudinal continua prohíbe cruzarla o circular sobre ella. Solo se puede cruzar una línea discontinua, y siempre que sea seguro hacerlo.'},
+  {topic:'senales',q:'¿Qué indica una señal circular con fondo rojo y borde más oscuro rojo con el número 90?',options:['Velocidad mínima de 90 km/h','Velocidad máxima de 90 km/h en ese tramo','Velocidad recomendada de 90 km/h'],correct:1,exp:'Las señales circulares con fondo blanco y borde rojo son señales de prohibición o restricción. La que muestra un número indica la velocidad máxima permitida en ese tramo.'},
+  {topic:'senales',q:'¿Qué significa la señal triangular con fondo blanco y borde rojo?',options:['Señal de prohibición','Señal de peligro o advertencia','Señal de obligación'],correct:1,exp:'Las señales triangulares con fondo blanco o amarillo y borde rojo son señales de advertencia de peligro. Informan de un riesgo próximo y exigen precaución.'},
+  {topic:'senales',q:'¿Qué indica una señal circular con fondo azul y una flecha blanca hacia arriba?',options:['Sentido obligatorio de circulación','Recomendación de continuar recto','Carril preferente para vehículos rápidos'],correct:0,exp:'Las señales circulares con fondo azul son señales de obligación. Una flecha indica el sentido obligatorio de circulación que debe seguirse.'},
+
+  // ── PERMISOS ───────────────────────────────────────────────────
+  {topic:'permisos',q:'¿Qué motos puede conducir alguien con el permiso A2?',options:['Cualquier moto hasta 125 cc','Motos con potencia máxima de 35 kW y relación potencia/peso ≤ 0,2 kW/kg','Motos de hasta 500 cc de cilindrada'],correct:1,exp:'El permiso A2 autoriza la conducción de motocicletas con potencia máxima de 35 kW (47 CV) y relación potencia/peso no superior a 0,2 kW/kg, además de los vehículos del permiso A1.'},
+  {topic:'permisos',q:'¿Cuál es la edad mínima para obtener el permiso A2?',options:['16 años','18 años','20 años'],correct:1,exp:'La edad mínima para el permiso A2 es 18 años. El A1 se puede obtener desde los 16 años y el A (completo) desde los 20 años (si se tiene el A2 con 2 años de antigüedad).'},
+  {topic:'permisos',q:'¿Cuánto tiempo mínimo debe tenerse el A2 para acceder directamente al permiso A?',options:['1 año','2 años','3 años'],correct:1,exp:'Para acceder al permiso A desde el A2 es necesario haberlo tenido al menos 2 años y superar un curso práctico de 9 horas en una autoescuela autorizada.'},
+  {topic:'permisos',q:'Un titular del permiso B, ¿está exento de alguna parte del examen teórico del A2?',options:['No, debe hacer todo el teórico completo','Sí, está exento del teórico común (30 preguntas); solo hace el específico de moto (20 preguntas)','Sí, está exento de todo el teórico si el B tiene más de 2 años'],correct:1,exp:'Los titulares en vigor del permiso B están exentos del examen teórico común. Solo deben superar el examen específico de moto de 20 preguntas (máximo 2 fallos).'},
+  {topic:'permisos',q:'¿Puede conducir triciclos de motor una persona con permiso A2?',options:['Sí, triciclos de cualquier potencia','Sí, solo triciclos con potencia inferior a 15 kW','No, necesita el permiso B para triciclos'],correct:1,exp:'Con el permiso A2 se pueden conducir triciclos de motor con potencia máxima de 15 kW. Para triciclos de potencia superior se requiere el permiso A.'},
+  {topic:'permisos',q:'¿Qué ocurre si un conductor A2 conduce una moto que supera los límites de su permiso?',options:['Solo recibe una multa económica leve','Es una infracción grave con pérdida de puntos y multa elevada','Solo se le retira el permiso si reincide'],correct:1,exp:'Conducir un vehículo que excede los límites del permiso es una infracción muy grave, sancionada con multa y pérdida de puntos del permiso de conducir.'},
+  {topic:'permisos',q:'¿Cuántas preguntas tiene el examen teórico específico de moto A2 y cuántas se pueden fallar?',options:['30 preguntas, máximo 3 fallos','20 preguntas, máximo 2 fallos','20 preguntas, máximo 4 fallos'],correct:1,exp:'El examen específico de moto A1/A2 consta de 20 preguntas. Para aprobar se necesitan al menos 18 respuestas correctas (máximo 2 fallos). La duración es de 20 minutos.'},
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  ESTADO
+// ═══════════════════════════════════════════════════════════════
+const S = {
+  mode: 'simulacro',
+  topic: 'all',
+  questions: [],
+  current: 0,
+  answers: [],
+  timer: null,
+  secondsLeft: 1200,
+  startTime: null,
+};
+
+const TOPIC_LABELS = {
+  equipamiento:'Equipamiento', circulacion:'Circulación',
+  mantenimiento:'Mantenimiento', velocidades:'Velocidades',
+  alcohol:'Alcohol y Drogas', seguridad:'Conducción Segura',
+  senales:'Señales', permisos:'Permisos'
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  PERSISTENCIA (localStorage para estadísticas)
+// ═══════════════════════════════════════════════════════════════
+function loadStats() {
+  try { return JSON.parse(localStorage.getItem('motoStats') || '{"tests":0,"pass":0,"best":null}'); }
+  catch(e) { return {tests:0, pass:0, best:null}; }
+}
+function saveStats(ok, total) {
+  const st = loadStats();
+  st.tests++;
+  const pct = Math.round(ok/total*100);
+  if (ok >= total-2) st.pass++;
+  if (st.best === null || pct > st.best) st.best = pct;
+  try { localStorage.setItem('motoStats', JSON.stringify(st)); } catch(e){}
+  renderStats();
+}
+function renderStats() {
+  const st = loadStats();
+  if (st.tests === 0) { document.getElementById('stats-card').style.display = 'none'; return; }
+  document.getElementById('stats-card').style.display = '';
+  document.getElementById('stat-tests').textContent = st.tests;
+  document.getElementById('stat-pass').textContent = st.pass;
+  document.getElementById('stat-best').textContent = st.best !== null ? st.best+'%' : '—';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function $(id) { return document.getElementById(id); }
+function show(id, type='block') { $(id).style.display = type; }
+function hide(id) { $(id).style.display = 'none'; }
+
+// ═══════════════════════════════════════════════════════════════
+//  MENÚ
+// ═══════════════════════════════════════════════════════════════
+function selectMode(btn) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  S.mode = btn.dataset.mode;
+  $('topic-wrap').style.display = S.mode === 'temas' ? 'block' : 'none';
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  LANZAR EXAMEN
+// ═══════════════════════════════════════════════════════════════
+function launchExam() {
+  const topic = $('topic-select').value;
+  let pool = topic === 'all'
+    ? ALL_QUESTIONS
+    : ALL_QUESTIONS.filter(q => q.topic === topic);
+  if (!pool.length) pool = ALL_QUESTIONS;
+
+  const count = S.mode === 'rapido' ? 10 : 20;
+  S.questions = shuffle(pool).slice(0, Math.min(count, pool.length));
+  S.current = 0;
+  S.answers = new Array(S.questions.length).fill(null);
+  S.startTime = Date.now();
+
+  clearInterval(S.timer);
+  if (S.mode === 'simulacro') {
+    S.secondsLeft = 1200;
+    show('timer-wrap', 'flex');
+    updateTimerDisplay();
+    S.timer = setInterval(() => {
+      S.secondsLeft--;
+      updateTimerDisplay();
+      if (S.secondsLeft <= 0) { clearInterval(S.timer); showResults(); }
+    }, 1000);
+  } else {
+    hide('timer-wrap');
+  }
+
+  hide('menu-screen'); hide('results-screen');
+  show('exam-screen');
+  renderQuestion();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  TEMPORIZADOR
+// ═══════════════════════════════════════════════════════════════
+function updateTimerDisplay() {
+  const m = Math.floor(S.secondsLeft/60);
+  const s = S.secondsLeft%60;
+  const el = $('timer-display');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (S.secondsLeft <= 60) el.classList.add('warning');
+  else el.classList.remove('warning');
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER PREGUNTA
+// ═══════════════════════════════════════════════════════════════
+function renderQuestion() {
+  const q = S.questions[S.current];
+  const total = S.questions.length;
+  const idx = S.current;
+  const showExp = ['estudio','temas','rapido'].includes(S.mode);
+
+  $('q-num').textContent = `Pregunta ${idx+1}`;
+  $('q-current').textContent = idx+1;
+  $('q-total').textContent = total;
+  $('q-topic').textContent = TOPIC_LABELS[q.topic] || q.topic;
+  $('q-text').textContent = q.q;
+  $('progress-bar').style.width = `${(idx/total)*100}%`;
+
+  // Opciones
+  const ol = $('options-list');
+  ol.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    if (S.answers[idx] !== null) {
+      btn.disabled = true;
+      if (i === q.correct) btn.classList.add('correct');
+      else if (i === S.answers[idx]) btn.classList.add('wrong');
+    }
+    ol.appendChild(btn);
+  });
+
+  // Explicación
+  const expBox = $('explanation-box');
+  expBox.classList.remove('show');
+  if (S.answers[idx] !== null && showExp) {
+    $('explanation-text').textContent = q.exp;
+    expBox.classList.add('show');
+  }
+
+  // Live score
+  const ok   = S.answers.filter((a,i) => a !== null && a === S.questions[i].correct).length;
+  const fail = S.answers.filter((a,i) => a !== null && a !== S.questions[i].correct).length;
+  $('live-ok').textContent = ok;
+  $('live-fail').textContent = fail;
+
+  // Botón siguiente
+  const nb = $('next-btn');
+  nb.disabled = S.answers[idx] === null;
+  nb.textContent = idx === total-1 ? 'Ver resultados →' : 'Siguiente →';
+}
+
+function selectAnswer(i) {
+  if (S.answers[S.current] !== null) return;
+  S.answers[S.current] = i;
+  renderQuestion();
+  // Scroll suave a las opciones en móvil
+  setTimeout(() => {
+    const expBox = $('explanation-box');
+    if (expBox.classList.contains('show')) {
+      expBox.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+  }, 100);
+}
+
+function nextQuestion() {
+  if (S.current < S.questions.length-1) {
+    S.current++;
+    renderQuestion();
+    window.scrollTo({top:0, behavior:'smooth'});
+  } else {
+    clearInterval(S.timer);
+    showResults();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RESULTADOS
+// ═══════════════════════════════════════════════════════════════
+function showResults() {
+  clearInterval(S.timer);
+  hide('exam-screen');
+  show('results-screen');
+
+  const qs = S.questions;
+  const total = qs.length;
+  const ok   = S.answers.filter((a,i) => a === qs[i].correct).length;
+  const fail = total - ok;
+  const pct  = Math.round(ok/total*100);
+  const elapsed = Math.round((Date.now()-S.startTime)/1000);
+  const em = Math.floor(elapsed/60), es = elapsed%60;
+
+  const passed = fail <= 2;
+  $('result-emoji').textContent = passed ? '🏆' : '💪';
+  $('result-verdict').textContent = passed ? 'APROBADO' : 'SUSPENDIDO';
+  $('result-verdict').className = 'result-verdict ' + (passed ? 'pass' : 'fail');
+  $('result-subtitle').textContent = passed
+    ? `¡Enhorabuena! Superado con ${ok} correctas de ${total}.`
+    : `${fail} fallos. Recuerda: máximo 2 para aprobar. ¡Sigue practicando!`;
+
+  $('res-ok').textContent = ok;
+  $('res-fail').textContent = fail;
+  $('res-pct').textContent = pct+'%';
+  $('res-time').textContent = `${String(em).padStart(2,'0')}:${String(es).padStart(2,'0')}`;
+
+  // Review
+  const rl = $('review-list');
+  rl.innerHTML = '';
+  qs.forEach((q, i) => {
+    const ans = S.answers[i];
+    const correct = ans === q.correct;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (correct ? 'ok' : 'bad');
+    div.innerHTML = `
+      <div class="ri-q">${i+1}. ${q.q}</div>
+      <div class="ri-a">${correct
+        ? `<span class="ri-correct">✓ ${q.options[q.correct]}</span>`
+        : `<span class="ri-wrong">✗ Tu respuesta: ${ans !== null ? q.options[ans] : 'Sin responder'}</span><br>
+           <span class="ri-correct">✓ Correcta: ${q.options[q.correct]}</span>`
+      }</div>`;
+    rl.appendChild(div);
+  });
+
+  saveStats(ok, total);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  NAVEGACIÓN
+// ═══════════════════════════════════════════════════════════════
+function goMenu() {
+  clearInterval(S.timer);
+  hide('exam-screen'); hide('results-screen');
+  show('menu-screen', 'flex');
+  $('menu-screen').style.flexDirection = 'column';
+  renderStats();
+}
+
+function retryExam() { launchExam(); }
+
+// Init
+renderStats();
+</script>
+</body>
+</html>
